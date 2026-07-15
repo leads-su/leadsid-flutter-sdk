@@ -1,0 +1,53 @@
+group = "leads.id.flutter"
+version = "1.0.0"
+
+// AGP and the Kotlin Gradle Plugin are provided by the host app: Flutter applies
+// AGP via settings pluginManagement, and the Flutter plugin loader applies KGP to
+// this module. So this plugin pins neither and does NOT apply `kotlin-android`
+// itself — applying it here is what triggered Flutter's "plugin applies KGP"
+// warning. Requires Flutter 3.44+ (loader that handles plugin Kotlin).
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        // Required for the Huawei (HMS) advertising identifier that the native
+        // SDK pulls in — it is in neither Maven Central nor Google.
+        maven { url "https://developer.huawei.com/repo/" }
+        // Native LeadsID SDK. Published by the leads-id-android-sdk pipeline on
+        // a vX.Y.Z tag; a plain static Maven repo, no server behind it.
+        maven { url "https://lfid.clientctx.su/android-sdk" }
+    }
+}
+
+apply plugin: "com.android.library"
+
+android {
+    namespace = "leads.id.flutter"
+    // The native LeadsID AAR and androidx.browser:1.10.0 require consumers to
+    // compile against API 36+. Host apps must also use compileSdk >= 36.
+    compileSdk = 36
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        minSdk = 24
+    }
+}
+
+// Kotlin compiler options (replaces the old `kotlinOptions` block). The KGP that
+// backs this `kotlin {}` extension is applied by the Flutter plugin loader.
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    // Its POM carries the transitive dependencies (androidx.browser, core-ktx,
+    // gms/hms ad identifiers, coroutines), so they must NOT be repeated here.
+    implementation "leads.id:id-sdk:1.0.0"
+}

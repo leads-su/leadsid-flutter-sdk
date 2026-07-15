@@ -1,0 +1,33 @@
+name: leads_id_flutter
+description: >-
+  Flutter plugin that wraps the native LeadsID Android SDK for linking the
+  user's Leads.ID browser cookie with the Android advertising identifier.
+version: 1.0.0
+publish_to: none
+homepage: https://leads.id
+
+# Flutter 3.44+ is required: the plugin no longer applies the Kotlin Gradle
+# Plugin itself (Flutter's plugin loader handles its Kotlin), per the Built-in
+# Kotlin migration.
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  pigeon: ^22.6.0
+
+# This plugin is Android-only. The native LeadsID SDK relies on Android-specific
+# APIs (GAID/OAID resolution, Chrome Custom Tabs), so there is no iOS platform.
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: leads.id.flutter
+        pluginClass: LeadsIdFlutterPlugin
